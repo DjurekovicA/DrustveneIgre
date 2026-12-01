@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zbirka igara</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#eef1f4;--card:#fff;--ink:#1c2733;--muted:#6b7886;--line:#dde3ea;--accent:#0f766e;--accent-d:#0b5d57;--soft:#e4f3f1;--chip:#f4f6f8;--danger:#b42318}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 18px 72px}
+header{margin-bottom:24px}
+h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.035em}
+.sub{margin:6px 0 0;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(20,30,45,.04),0 10px 28px rgba(20,30,45,.05)}
+#ft{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:14px}
+.grid{display:grid;gap:14px 16px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:#9aa6b2}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+input.locked{background:#eceff2;color:#7c8794;cursor:not-allowed;border-style:dashed}
+.row.kind{display:inline-flex;gap:4px;padding:4px;background:var(--bg);border-radius:12px;margin:0 0 14px}
+.kind label{position:relative;margin:0;padding:8px 22px;border-radius:9px;cursor:pointer;font-size:15px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+.kind input{position:absolute;opacity:0;pointer-events:none}
+.kind label:has(input:checked){background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(20,30,45,.12)}
+.kind label:has(input:focus-visible){outline:3px solid var(--soft)}
+.linkrow{margin:0 0 18px;flex-wrap:nowrap}.linkrow input{flex:1;min-width:0}
+button{font:inherit;font-weight:600;padding:10px 18px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:#c4ccd6;background:#f8fafb}
+button:focus-visible{outline:3px solid var(--soft)}
+button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+button.p:hover{background:var(--accent-d);border-color:var(--accent-d)}
+button.d{color:var(--danger)}button.d:hover{background:#fdf1f0;border-color:#f3c9c5}
+.actions{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.msg{font-size:14px}.msg:not(:empty){padding:10px 14px;border-radius:10px;background:var(--chip)}
+.msg.err{background:#fdecea;color:var(--danger)}.msg.ok{background:var(--soft);color:var(--accent-d)}
+.filters{align-items:end}
+.game{display:grid;grid-template-columns:120px 1fr;gap:6px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,30,45,.04),0 8px 22px rgba(20,30,45,.04)}
+.game img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:linear-gradient(135deg,#dde5ec,#eef1f4);color:transparent;box-shadow:0 2px 8px rgba(20,30,45,.12)}
+.game .info>b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:12px 0 14px}
+.facts>div{background:var(--chip);border-radius:10px;padding:8px 12px;font-size:17px;font-weight:700}
+.facts span{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns button{padding:7px 14px;font-size:14px}
+.exp{grid-column:1/-1;background:var(--chip);border-radius:12px;padding:10px 14px;margin-top:8px}
+.exp ul{list-style:none;padding:0;margin:0}
+.exp li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.exp li:last-child{border-bottom:0}
+.exp li button{padding:4px 12px;font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:4px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--soft);color:var(--accent-d);border-radius:999px;padding:3px 4px 3px 12px;font-size:14px;font-weight:600}
+.chip button{padding:0 8px;border:0;background:transparent;color:var(--accent-d);font-size:17px;line-height:1.4;border-radius:999px}
+.chip button:hover{background:rgba(15,118,110,.15)}
+#minp{flex:1;min-width:200px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.tags span{background:var(--soft);color:var(--accent-d);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mhead b{font-size:18px}#mcount{color:var(--accent-d);font-weight:700}
+.mtools input{flex:1;min-width:180px}.mtools select{width:auto}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 12px;max-height:270px;overflow:auto;padding:4px}
+.chk{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink)}
+.chk input{width:auto;accent-color:var(--accent)}
+.chk .n{margin-left:auto;font-weight:700;color:var(--muted)}
+.chk:has(input:checked){background:var(--soft);border-color:var(--accent)}
+.chk.zero{opacity:.45}
+@media(max-width:560px){.game{grid-template-columns:84px 1fr;gap:6px 14px}.panel{padding:16px}.linkrow{flex-wrap:wrap}}
+
+section[hidden]{display:none}
+.tabs{display:flex;gap:4px;margin-top:20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a{padding:10px 18px;font-weight:600;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}.tabs a.on{color:var(--accent);border-color:var(--accent)}
+header{margin-bottom:18px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:7px 16px;border-radius:999px;font-size:15px}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}.pill.on:hover{background:var(--accent-d)}
+.pill small{opacity:.7;margin-left:6px;font-weight:500}
+.own{display:block;margin:2px 0 0;font-size:13px;font-weight:600;color:var(--accent-d);opacity:.8}
+.cnt{color:var(--accent-d);font-weight:700;margin:0 0 12px}
+.row.kind.target{margin-bottom:6px}
+#gmsg:not(:empty){margin-bottom:14px}
+.exp .exl{display:flex;align-items:center;gap:12px;min-width:0}
+.exp .exl img{width:52px;height:52px;aspect-ratio:auto;box-shadow:none;flex:none;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Zbirka igara</h1>
+  <p class="sub">Naše kolekcije društvenih igara i katalog igara sa BGG-a</p>
+  <nav class="tabs" id="nav">
+    <a href="#kolekcije" data-v="kolekcije">Naše kolekcije</a>
+    <a href="#bgg" data-v="bgg">Sve igre sa BGG-a</a>
+    <a href="#dodaj" data-v="dodaj">+ Dodaj</a>
+  </nav>
+</header>
+<div class="msg err" id="gmsg"></div>
+
+<!-- ========== TAB: NAŠE KOLEKCIJE ========== -->
+<section id="v-kolekcije">
+  <div class="panel"><div class="pills" id="pills"></div></div>
+  <div class="panel grid filters">
+    <div><label>Pretraga</label><input id="qs"></div>
+    <div><label>Broj igrača</label><input id="qp" type="number" min="1" placeholder="npr. 2"></div>
+    <div><label>Sortiraj po</label><select id="qb"><option value="name">Nazivu</option><option value="weight">Težini</option><option value="my_rating">Mojoj oceni</option><option value="expansion_count">Broju ekspanzija</option></select></div>
+    <div><label>Redosled</label><select id="qd"><option value="1">Rastuće</option><option value="-1">Opadajuće</option></select></div>
+  </div>
+  <div class="panel" id="mpanel">
+    <div class="mhead"><b>Mehanike</b><span id="mcount"></span></div>
+    <div class="row mtools">
+      <input id="mq" placeholder="Traži mehaniku">
+      <select id="mmode"><option value="all">Igra ima sve izabrane</option><option value="any">Igra ima bilo koju izabranu</option></select>
+      <button id="mclear">Poništi izbor</button>
+    </div>
+    <div class="mlist" id="mlist"></div>
+  </div>
+  <div id="list"></div>
+</section>
+
+<!-- ========== TAB: SVE IGRE SA BGG-a ========== -->
+<section id="v-bgg" hidden>
+  <div class="panel grid filters">
+    <div><label>Pretraga</label><input id="cq"></div>
+    <div><label>Broj igrača</label><input id="cp" type="number" min="1" placeholder="npr. 4"></div>
+    <div><label>U mojim kolekcijama</label><select id="co"><option value="all">Sve igre</option><option value="yes">Imam u kolekciji</option><option value="no">Nemam</option></select></div>
+    <div><label>Sortiraj po</label><select id="cb"><option value="name">Nazivu</option><option value="weight">Težini</option></select></div>
+    <div><label>Redosled</label><select id="cd"><option value="1">Rastuće</option><option value="-1">Opadajuće</option></select></div>
+  </div>
+  <div class="panel" id="cmpanel">
+    <div class="mhead"><b>Mehanike</b><span id="cmcount"></span></div>
+    <div class="row mtools">
+      <input id="cmq" placeholder="Traži mehaniku">
+      <select id="cmmode"><option value="all">Igra ima sve izabrane</option><option value="any">Igra ima bilo koju izabranu</option></select>
+      <button id="cmclear">Poništi izbor</button>
+    </div>
+    <div class="mlist" id="cmlist"></div>
+  </div>
+  <div class="cnt" id="ccount"></div>
+  <div id="clist"></div>
+</section>
+
+<!-- ========== TAB: DODAJ ========== -->
+<section id="v-dodaj" hidden>
+<div class="panel">
+  <b id="ft">Dodaj u kolekciju</b>
+  <label>Gde dodaješ</label>
+  <div class="row kind target">
+    <label><input type="radio" name="target" value="coll" checked> Naša kolekcija</label>
+    <label><input type="radio" name="target" value="cat"> Katalog (sve igre sa BGG-a)</label>
+  </div>
+  <div id="kindrow">
+    <label>Šta dodaješ</label>
+    <div class="row kind">
+      <label><input type="radio" name="kind" value="game" checked> Igra</label>
+      <label><input type="radio" name="kind" value="expansion"> Ekspanzija</label>
+    </div>
+  </div>
+  <div class="row linkrow">
+    <input type="text" id="link" placeholder="Nalepi BGG link: https://boardgamegeek.com/...">
+    <button class="p" id="confirm" style="flex:none">Potvrdi</button>
+  </div>
+  <div class="grid" id="form"></div>
+  <div class="row actions"><button class="p" id="save">Sačuvaj</button> <button id="cancel">Poništi</button></div>
+  <div class="msg" id="msg"></div>
+</div>
+</section>
+</div>
+
+<script>
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const OW={MINE:"Zuti",VUKSA:"Vuksa",COLAK:"Čolak"};
+const OWS={MINE:"Zuti",VUKSA:"Vuksa",COLAK:"Čolak"};
+const ow=g=>g.owner||"MINE";
+const num=v=>v===""||v==null?null:+v;
+// bgg:true = popunjava se sa BGG-a i zaključava; k = tip (game/expansion/both); c:1 = polje postoji i u katalogu
+const F=[
+ {id:"bgg_id",l:"BGG ID",k:"both",bgg:1,c:1},{id:"name",l:"Naziv",k:"both",bgg:1,c:1},{id:"weight",l:"Težina",k:"both",bgg:1,t:"number",c:1},
+ {id:"min_players",l:"Min igrača",k:"game",bgg:1,t:"number",c:1},{id:"max_players",l:"Max igrača",k:"game",bgg:1,t:"number",c:1},
+ {id:"best_players_bgg",l:"Najbolje za (BGG)",k:"game",bgg:1,c:1},{id:"best_players_mine",l:"Najbolje za (moje mišljenje)",k:"game"},
+ {id:"my_rating",l:"Moja ocena",k:"game",t:"number"},{id:"image_url",l:"Slika (URL)",k:"both",bgg:1,c:1},
+ {id:"game_id",l:"Ekspanzija za igru",k:"expansion",sel:1},
+ {id:"owner",l:"Kolekcija",k:"game",sel:1}
+];
+let games=[],exps=[],cat=[],open={},mech={},sel=new Set(),formMech=[],ownSel="ALL";
+const kind=()=>document.querySelector("input[name=kind]:checked").value;
+const target=()=>document.querySelector("input[name=target]:checked").value;
+const msg=(t,c)=>{$("msg").textContent=t||"";$("msg").className="msg "+(c||"")};
+const api=(m,u,b)=>fetch(u,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined}).then(async r=>{const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error("Server nema ovu funkciju (verovatno radi stari server.js). Zameni server.js i ponovo pokreni npm start.")}if(!r.ok)throw new Error(j.error||r.status);return j});
+const fld=id=>$("f_"+id);
+
+// ---------- navigacija (tabovi) ----------
+function route(){
+  const h=["kolekcije","bgg","dodaj"].includes(location.hash.slice(1))?location.hash.slice(1):"kolekcije";
+  ["kolekcije","bgg","dodaj"].forEach(v=>$("v-"+v).hidden=v!==h);
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===h));
+}
+window.addEventListener("hashchange",route);
+
+// ---------- forma za dodavanje ----------
+F.forEach(f=>{
+  const d=el("div");d.id="w_"+f.id;d.appendChild(el("label",null,f.l));
+  const i=f.sel?el("select"):el("input");i.id="f_"+f.id;if(f.t){i.type=f.t;i.step="any"}
+  d.appendChild(i);$("form").appendChild(d);
+  if(f.id==="owner"){Object.keys(OW).forEach(k=>i.appendChild(new Option(OW[k],k)));i.value="MINE"}
+});
+const mw=el("div");mw.id="w_mech";mw.style.gridColumn="1/-1";
+mw.appendChild(el("label",null,"Mehanike igre"));
+const chips=el("div","chips");mw.appendChild(chips);
+const mr=el("div","row");mr.style.margin="8px 0 0";
+const minp=el("input");minp.id="minp";minp.placeholder="Dodaj mehaniku (npr. Dice Rolling) i pritisni Enter";minp.setAttribute("list","mdl");
+const madd=el("button",null,"Dodaj");madd.type="button";
+const mdl=el("datalist");mdl.id="mdl";
+mr.appendChild(minp);mr.appendChild(madd);mw.appendChild(mr);mw.appendChild(mdl);$("form").appendChild(mw);
+function addMech(){const v=minp.value.trim();if(v&&!formMech.includes(v)){formMech.push(v);drawChips()}minp.value="";minp.focus()}
+madd.onclick=addMech;minp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addMech()}};
+function drawChips(){chips.textContent="";formMech.forEach(m=>{const c=el("span","chip",m);const x=el("button",null,"×");x.type="button";x.setAttribute("aria-label","Ukloni "+m);x.onclick=()=>{formMech=formMech.filter(y=>y!==m);drawChips()};c.appendChild(x);chips.appendChild(c)})}
+function fillMDL(){mdl.textContent="";[...new Set([...Object.values(mech).flat(),...cat.flatMap(c=>c.mech||[])])].sort((a,b)=>a.localeCompare(b,"sr")).forEach(m=>{const o=document.createElement("option");o.value=m;mdl.appendChild(o)})}
+
+function applyKind(){
+  const t=target();$("kindrow").hidden=t==="cat";
+  if(t==="cat")document.querySelector("input[name=kind][value=game]").checked=true;
+  F.forEach(f=>$("w_"+f.id).hidden=!((f.k==="both"||f.k===kind())&&(t==="coll"||f.c)));
+  $("w_mech").hidden=kind()!=="game";
+}
+function lock(on){F.filter(f=>f.bgg).forEach(f=>{fld(f.id).readOnly=on;fld(f.id).classList.toggle("locked",on)})}
+function fillParents(s){const x=fld("game_id");x.textContent="";x.appendChild(new Option("— izaberi igru —",""));games.forEach(g=>x.appendChild(new Option(g.name+" · "+OWS[ow(g)],g.bgg_id)));if(s)x.value=s}
+function clearForm(keepLink){
+  F.forEach(f=>{fld(f.id).value=""});formMech=[];drawChips();if(!keepLink)$("link").value="";lock(false);fillParents();fld("owner").value="MINE";
+  $("ft").textContent=target()==="cat"?"Dodaj u katalog":"Dodaj u kolekciju";msg("");
+}
+document.querySelectorAll("input[name=kind],input[name=target]").forEach(r=>r.onchange=()=>{clearForm();applyKind()});
+$("cancel").onclick=()=>{clearForm();document.querySelector("input[name=kind][value=game]").checked=true;applyKind()};
+
+const parse=u=>{const m=/boardgamegeek\.com\/(?:boardgame|boardgameexpansion|thing)\/(\d+)/i.exec(u||"");return m?m[1]:null};
+$("confirm").onclick=async()=>{
+  const id=parse($("link").value);
+  if(!id)return msg("Unesi link u obliku https://boardgamegeek.com/boardgame/... ili .../boardgameexpansion/...","err");
+  msg("Učitavam podatke sa BGG-a…");
+  try{
+    const d=await api("GET","/api/bgg/"+id);
+    if(d.type!==kind())return msg("Ovaj link je "+(d.type==="game"?"igra":"ekspanzija")+", a izabrano je "+(kind()==="game"?"„Igra”":"„Ekspanzija”")+". Promeni izbor ili link.","err");
+    clearForm(true);
+    ["bgg_id","name","weight","min_players","max_players","best_players_bgg","image_url"].forEach(k=>{fld(k).value=d[k]??""});
+    lock(true);formMech=d.mechanics||[];drawChips();
+    if(kind()==="expansion"){const p=d.parents.find(x=>games.some(g=>g.bgg_id===x));if(p)fld("game_id").value=p}
+    msg("Podaci su učitani sa BGG-a. Popuni preostala polja i sačuvaj.","ok");
+  }catch(e){clearForm(true);fld("bgg_id").value=id;msg(e.message+" Podatke možeš da uneseš ručno.","err")}
+};
+$("save").onclick=async()=>{
+  const v=id=>fld(id).value.trim(),t=target();
+  if(!v("bgg_id")||!v("name"))return msg("Nedostaje BGG ID ili naziv. Nalepi link i klikni „Potvrdi”.","err");
+  const ids=F.filter(f=>(f.k==="both"||f.k===kind())&&(t==="coll"||f.c)).map(f=>f.id).filter(x=>x!=="bgg_id");
+  const body=Object.fromEntries(ids.map(k=>[k,v(k)]));if(kind()==="game")body.mechanics=formMech;
+  if(t==="coll"&&kind()==="expansion"&&!v("game_id"))return msg("Izaberi igru kojoj ekspanzija pripada.","err");
+  const path=t==="cat"?"catalog/":kind()==="game"?"games/":"expansions/",nm=v("name");
+  try{await api("PUT","/api/"+path+v("bgg_id"),body);clearForm();msg("Sačuvano: "+nm,"ok");load()}catch(e){msg("Greška: "+e.message,"err")}
+};
+function startEdit(row,mm,tgt){
+  document.querySelector("input[name=target][value="+tgt+"]").checked=true;
+  document.querySelector("input[name=kind][value=game]").checked=true;
+  applyKind();clearForm();
+  F.forEach(x=>{if(x.k!=="expansion")fld(x.id).value=row[x.id]??""});
+  if(tgt==="coll")fld("owner").value=ow(row);
+  formMech=mm.slice();drawChips();$("link").value="https://boardgamegeek.com/boardgame/"+row.bgg_id;
+  fld("bgg_id").readOnly=true;fld("bgg_id").classList.add("locked");
+  $("ft").textContent="Izmena: "+row.name;location.hash="dodaj";scrollTo(0,0);
+}
+
+// ---------- učitavanje ----------
+async function load(){
+  let err="";
+  try{
+    let mr;[games,exps,mr]=await Promise.all([api("GET","/api/games"),api("GET","/api/expansions"),api("GET","/api/mechanics")]);
+    mech={};mr.forEach(x=>{(mech[x.game_id]=mech[x.game_id]||[]).push(x.mechanic)});
+  }catch(e){err="Baza nije dostupna: "+e.message}
+  try{cat=await api("GET","/api/catalog");cat.forEach(c=>c.mech=(c.mechanics||"").split("|").filter(Boolean))}
+  catch(e){cat=[];err=err||"Katalog nije dostupan (da li je pokrenut baza_postgres.sql?): "+e.message}
+  $("gmsg").textContent=err;
+  fillParents(fld("game_id").value);fillMDL();render();renderCat();
+}
+
+// ---------- tab: naše kolekcije ----------
+// 0 = i korisnik i BGG označili ovaj broj kao najbolji, 1 = samo korisnik, 2 = samo BGG, 3 = podržan ali nije najbolji
+function bestPlayerPriority(g,p){
+  if(p==null)return 0;
+  const m=value=>value==null||value===""?false:(String(value).match(/\d+/g)||[]).some(x=>Number(x)===p);
+  const mine=m(g.best_players_mine),bgg=m(g.best_players_bgg);
+  return mine&&bgg?0:mine?1:bgg?2:3;
+}
+const scope=()=>games.filter(g=>ownSel==="ALL"||ow(g)===ownSel);
+const allM=()=>[...new Set(scope().flatMap(g=>mech[g.bgg_id]||[]))].sort((a,b)=>a.localeCompare(b,"sr"));
+const mechOk=(get,g,S,mode)=>{if(!S.length)return true;const gm=get(g);return mode==="all"?S.every(x=>gm.includes(x)):S.some(x=>gm.includes(x))};
+function drawMechFilter(base,mode,c){
+  const box=c.box;box.textContent="";const q=c.q.value.toLowerCase(),cur=[...c.sel],all=c.all();
+  if(!all.length)box.appendChild(el("p","empty","Još nijedna igra nema upisane mehanike."));
+  all.filter(m=>m.toLowerCase().includes(q)||c.sel.has(m)).forEach(m=>{
+    const on=c.sel.has(m),n=base.filter(g=>mechOk(c.get,g,on?cur:[...cur,m],mode)).length;
+    const l=el("label","chk"+(n===0&&!on?" zero":""));
+    const k=el("input");k.type="checkbox";k.checked=on;k.onchange=()=>{k.checked?c.sel.add(m):c.sel.delete(m);c.redraw()};
+    l.appendChild(k);l.appendChild(el("span",null,m));l.appendChild(el("span","n",n));
+    l.title=on?"Trenutno prikazano igara":"Igara ostaje ako izabereš ovu mehaniku: "+n;
+    box.appendChild(l);
+  });
+}
+function drawPills(){
+  const box=$("pills");box.textContent="";
+  [["ALL","Sve kolekcije",games.length],...Object.keys(OW).map(k=>[k,OW[k],games.filter(g=>ow(g)===k).length])].forEach(([k,l,n])=>{
+    const b=el("button","pill"+(ownSel===k?" on":""),l);b.appendChild(el("small",null,String(n)));
+    b.onclick=()=>{ownSel=k;sel.clear();render()};box.appendChild(b);
+  });
+}
+function facts(rows){
+  const f=el("div","facts");
+  rows.forEach(([v,l])=>{const d=el("div",null,v==null||v===""?"–":v);d.appendChild(el("span",null,l));f.appendChild(d)});
+  return f;
+}
+function render(){
+  drawPills();
+  const q=$("qs").value.toLowerCase(),p=num($("qp").value),by=$("qb").value,dir=+$("qd").value;
+  const sc=scope();
+  const base=sc.filter(g=>(!q||(g.name||"").toLowerCase().includes(q))&&(p==null||((g.min_players==null||g.min_players<=p)&&(g.max_players==null||g.max_players>=p))));
+  const mode=$("mmode").value;
+  const items=base.filter(g=>mechOk(collM.get,g,[...sel],mode));
+  drawMechFilter(base,mode,collM);
+  $("mcount").textContent=(sel.size?"Ostaje ":"Prikazano ")+items.length+" od "+sc.length+" igara";
+  items.sort((a,b)=>{
+    if(p!=null){const pr=bestPlayerPriority(a,p)-bestPlayerPriority(b,p);if(pr)return pr}
+    return by==="name"?a.name.localeCompare(b.name,"sr")*dir:((a[by]??-1)-(b[by]??-1))*dir;
+  });
+  const list=$("list");list.textContent="";
+  if(!items.length)list.appendChild(el("p","empty",games.length?"Nema igara za izabrane filtere.":"Nema igara. Dodaj prvu na kartici „+ Dodaj”."));
+  items.forEach(g=>{
+    const c=el("div","game"),img=el("img");img.alt=g.name;if(/^https:\/\//.test(g.image_url||""))img.src=g.image_url;c.appendChild(img);
+    const r=el("div","info");r.appendChild(el("b",null,g.name));
+    r.appendChild(el("div","tags")).appendChild(el("span",null,OW[ow(g)]));
+    r.appendChild(facts([[g.weight,"težina"],[(g.min_players||"?")+"–"+(g.max_players||"?"),"igrača"],[g.best_players_bgg,"najbolje (BGG)"],[g.best_players_mine,"najbolje (moje)"],[g.expansion_count,"ekspanzija"],[g.my_rating,"moja ocena"]]));
+    const mm=mech[g.bgg_id]||[];if(mm.length){const tg=el("div","tags");mm.forEach(x=>tg.appendChild(el("span",null,x)));r.appendChild(tg)}
+    const b1=el("button",null,"Ekspanzije"),b2=el("button",null,"Izmeni"),b3=el("button","d","Ukloni");
+    b1.onclick=()=>{open[g.bgg_id]=!open[g.bgg_id];render()};
+    b2.onclick=()=>startEdit(g,mm,"coll");
+    b3.onclick=async()=>{if(confirm("Ukloniti „"+g.name+"” i njene ekspanzije?")){await api("DELETE","/api/games/"+g.bgg_id).catch(e=>alert(e.message));load()}};
+    const bt=el("div","btns");[b1,b2,b3].forEach(b=>bt.appendChild(b));r.appendChild(bt);
+    c.appendChild(r);
+    if(open[g.bgg_id]){
+      const box=el("div","exp"),ul=el("ul");
+      const mine=exps.filter(e=>e.game_id===g.bgg_id);
+      if(!mine.length)ul.appendChild(el("li",null,"Nema ekspanzija."));
+      mine.forEach(e=>{const li=el("li"),lf=el("span","exl"),im=el("img");im.alt=e.name;if(/^https:\/\//.test(e.image_url||""))im.src=e.image_url;
+        lf.appendChild(im);lf.appendChild(el("span",null,e.name+(e.weight!=null?" (težina "+e.weight+")":"")));li.appendChild(lf);
+        const d=el("button","d","Ukloni");d.onclick=async()=>{await api("DELETE","/api/expansions/"+e.bgg_id).catch(x=>alert(x.message));load()};li.appendChild(d);ul.appendChild(li)});
+      box.appendChild(ul);c.appendChild(box);
+    }
+    list.appendChild(c);
+  });
+}
+
+// ---------- tab: sve igre sa BGG-a ----------
+function renderCat(){
+  const q=$("cq").value.toLowerCase(),p=num($("cp").value),f=$("co").value,by=$("cb").value,dir=+$("cd").value;
+  const own={};games.forEach(g=>own[g.bgg_id]=ow(g));
+  const base=cat.filter(c=>(!q||(c.name||"").toLowerCase().includes(q))&&(p==null||((c.min_players==null||c.min_players<=p)&&(c.max_players==null||c.max_players>=p)))&&(f==="all"||(f==="yes")===(c.bgg_id in own)));
+  const cmode=$("cmmode").value;
+  const items=base.filter(c=>mechOk(catM.get,c,[...catSel],cmode));
+  drawMechFilter(base,cmode,catM);
+  $("cmcount").textContent=(catSel.size?"Ostaje ":"Prikazano ")+items.length+" od "+cat.length+" igara";
+  items.sort((a,b)=>{
+    if(p!=null){const pr=bestPlayerPriority(a,p)-bestPlayerPriority(b,p);if(pr)return pr}
+    return by==="name"?a.name.localeCompare(b.name,"sr")*dir:((a[by]??-1)-(b[by]??-1))*dir;
+  });
+  $("ccount").textContent="Prikazano "+items.length+" od "+cat.length+" igara · u mojim kolekcijama: "+cat.filter(c=>c.bgg_id in own).length;
+  const list=$("clist");list.textContent="";
+  if(!items.length)list.appendChild(el("p","empty",cat.length?"Nema igara za izabrane filtere.":"Katalog je prazan. Dodaj igre na kartici „+ Dodaj” (izaberi „Katalog”)."));
+  items.forEach(c=>{
+    const d=el("div","game"),img=el("img");img.alt=c.name;if(/^https:\/\//.test(c.image_url||""))img.src=c.image_url;d.appendChild(img);
+    const r=el("div","info");r.appendChild(el("b",null,c.name));
+    if(c.bgg_id in own)r.appendChild(el("span","own","✓ Imam u kolekciji · "+OWS[own[c.bgg_id]]));
+    r.appendChild(facts([[c.weight,"težina"],[(c.min_players||"?")+"–"+(c.max_players||"?"),"igrača"],[c.best_players_bgg,"najbolje (BGG)"]]));
+    if((c.mech||[]).length){const tg=el("div","tags");c.mech.forEach(x=>tg.appendChild(el("span",null,x)));r.appendChild(tg)}
+    const b2=el("button",null,"Izmeni"),b3=el("button","d","Ukloni");
+    b2.onclick=()=>startEdit(c,c.mech||[],"cat");
+    b3.onclick=async()=>{if(confirm("Ukloniti „"+c.name+"” iz kataloga?")){await api("DELETE","/api/catalog/"+c.bgg_id).catch(e=>alert(e.message));load()}};
+    const bt=el("div","btns");[b2,b3].forEach(b=>bt.appendChild(b));r.appendChild(bt);
+    d.appendChild(r);list.appendChild(d);
+  });
+}
+
+const collM={box:$("mlist"),q:$("mq"),sel:sel,all:allM,get:g=>mech[g.bgg_id]||[],redraw:()=>render()};
+const catSel=new Set();
+const catM={box:$("cmlist"),q:$("cmq"),sel:catSel,all:()=>[...new Set(cat.flatMap(c=>c.mech||[]))].sort((a,b)=>a.localeCompare(b,"sr")),get:c=>c.mech||[],redraw:()=>renderCat()};
+["qs","qp","qb","qd","mq","mmode"].forEach(i=>$(i).oninput=render);$("mclear").onclick=()=>{sel.clear();render()};
+["cq","cp","co","cb","cd","cmq","cmmode"].forEach(i=>$(i).oninput=renderCat);$("cmclear").onclick=()=>{catSel.clear();renderCat()};
+route();applyKind();clearForm();load();
+</script>
+</body>
+</html>

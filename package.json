@@ -1,0 +1,14 @@
+{
+  "name": "bgg-zbirka",
+  "version": "2.0.0",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2",
+    "pg": "^8.13.0"
+  }
+}
